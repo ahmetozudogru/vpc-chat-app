@@ -1,4 +1,5 @@
-.env
+.env*
+!.env.example
 *.pem
 *.tfstate
 *.tfstate.*
@@ -7,3 +8,5 @@ __pycache__/
 *.pyc
 venv/
 .venv/
+*.key
+*.tfvars
