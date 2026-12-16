@@ -64,6 +64,43 @@ content-type: application/json
 {"status":"ok","db":"connected"}
 ~~~
 
+### Phase 2.3: Authentication with Argon2id and HMAC bearer token
+
+Implemented `POST /auth/register`, `POST /auth/login`, and `GET /auth/me` in `backend/app/main.py` using `pwdlib[argon2]` (`argon2id`) for password hashing and HMAC-SHA256 bearer tokens signed with `AUTH_SECRET`. Verified on 2026-12-16.
+
+~~~
+$ curl -s -i -X POST http://localhost:8000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"Password123!"}'
+HTTP/1.1 201 Created
+date: Wed, 16 Dec 2026 18:05:51 GMT
+server: uvicorn
+content-length: 78
+content-type: application/json
+
+{"id":1,"username":"testuser","created_at":"2026-12-16T18:05:52.194319+00:00"}
+
+$ curl -s -i http://localhost:8000/auth/me \
+  -H "Authorization: Bearer $TOKEN"
+HTTP/1.1 200 OK
+date: Wed, 16 Dec 2026 18:29:41 GMT
+server: uvicorn
+content-length: 35
+content-type: application/json
+
+{"user_id":2,"username":"testuser"}
+
+$ curl -s -i http://localhost:8000/auth/me \
+  -H "Authorization: Bearer unvalid.token"
+HTTP/1.1 401 Unauthorized
+date: Wed, 16 Dec 2026 18:42:03 GMT
+server: uvicorn
+content-length: 45
+content-type: application/json
+
+{"detail":"Invalid token signature encoding"}
+~~~
+
 ## Error log
 | Date | Error | Fix |
 |------|-------|-----|
