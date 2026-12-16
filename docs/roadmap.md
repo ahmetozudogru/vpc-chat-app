@@ -22,7 +22,7 @@ Estimated durations assume 1-2 hours of study per day.
 - [x] 2.0 Repo preparation: SSH to GitHub, .gitignore, docs skeleton
 - [x] 2.1 Backend skeleton: FastAPI with /health, Dockerfile
 - [x] 2.2 PostgreSQL container, .env and .env.example, users and messages tables
-- [ ] 2.3 Authentication: register and login with hashed passwords
+- [x] 2.3 Authentication: register and login with hashed passwords
 - [ ] 2.4 WebSocket messaging, messages saved to the database
 - [ ] 2.5 Redis pub/sub for message distribution (if the Redis decision says yes)
 - [ ] 2.6 Frontend: login screen, channel, message box, message list
