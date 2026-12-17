@@ -4,8 +4,9 @@ import hmac
 import json
 import os
 import time
+import asyncio
 from typing import Annotated
-from fastapi import FastAPI, Header, HTTPException, status
+from fastapi import FastAPI, Header, HTTPException, status, WebSocket, WebSocketDisconnect
 import psycopg
 from psycopg import errors as pg_errors
 from pydantic import BaseModel, Field, StringConstraints
@@ -209,3 +210,25 @@ def me(authorization: str | None = Header(default=None)):
         "user_id": user["sub"],
         "username": user["username"],
     }
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+
+    try:
+        first = await asyncio.wait_for(websocket.receive_json(), timeout=5)
+        user = verify_access_token(first["token"])
+    except WebSocketDisconnect:
+        return
+    except (TimeoutError, HTTPException, KeyError, TypeError, ValueError, AttributeError):
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+
+    await websocket.send_json({"type": "ready", "username": user["username"]})
+
+    try:
+        while True:
+            text = await websocket.receive_text()
+            await websocket.send_json({"type": "echo", "text": text})
+    except WebSocketDisconnect:
+        pass
