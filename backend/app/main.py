@@ -211,6 +211,17 @@ def me(authorization: str | None = Header(default=None)):
         "username": user["username"],
     }
 
+connected: set[WebSocket] = set()
+
+
+async def broadcast(message: dict):
+    for client in list(connected):
+        try:
+            await client.send_json(message)
+        except (WebSocketDisconnect, RuntimeError):
+            connected.discard(client)
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
@@ -225,10 +236,15 @@ async def websocket_endpoint(websocket: WebSocket):
         return
 
     await websocket.send_json({"type": "ready", "username": user["username"]})
+    connected.add(websocket)
 
     try:
         while True:
             text = await websocket.receive_text()
-            await websocket.send_json({"type": "echo", "text": text})
+            await broadcast(
+                {"type": "message", "username": user["username"], "text": text}
+            )
     except WebSocketDisconnect:
         pass
+    finally:
+        connected.discard(websocket)
