@@ -1,132 +1,24 @@
-import base64
-import hashlib
-import hmac
-import json
-import os
-import time
 import asyncio
 from typing import Annotated
+
 from fastapi import FastAPI, Header, HTTPException, status, WebSocket, WebSocketDisconnect
-import psycopg
 from psycopg import errors as pg_errors
 from pydantic import BaseModel, Field, StringConstraints
-from pwdlib import PasswordHash
+
+from app.db import get_db_connection
+from app.security import (
+    create_access_token,
+    get_current_user,
+    password_hasher,
+    verify_access_token,
+)
 
 app = FastAPI(title="VPC Chat App")
-password_hasher = PasswordHash.recommended()
-TOKEN_TTL_SECONDS = 60 * 60 * 24  # 24 saat
 
 
 class AuthRequest(BaseModel):
     username: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=32)]
     password: str = Field(min_length=8, max_length=128)
-
-
-def get_auth_secret() -> str:
-    secret = os.getenv("AUTH_SECRET")
-    if not secret:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="AUTH_SECRET is not set",
-        )
-    return secret
-
-
-def _b64url_encode(data: bytes) -> str:
-    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
-
-
-def _b64url_decode(data: str) -> bytes:
-    padding = "=" * (-len(data) % 4)
-    return base64.urlsafe_b64decode((data + padding).encode("ascii"))
-
-
-def create_access_token(user_id: int, username: str) -> str:
-    payload = {
-        "sub": user_id,
-        "username": username,
-        "exp": int(time.time()) + TOKEN_TTL_SECONDS,
-    }
-    encoded_payload = _b64url_encode(
-        json.dumps(payload, separators=(",", ":")).encode("utf-8")
-    )
-    signature = hmac.new(
-        get_auth_secret().encode("utf-8"),
-        encoded_payload.encode("ascii"),
-        hashlib.sha256,
-    ).digest()
-    return f"{encoded_payload}.{_b64url_encode(signature)}"
-
-
-def verify_access_token(token: str) -> dict:
-    parts = token.split(".")
-    if len(parts) != 2:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token format",
-        )
-    encoded_payload, encoded_sig = parts
-    expected_sig = hmac.new(
-        get_auth_secret().encode("utf-8"),
-        encoded_payload.encode("ascii"),
-        hashlib.sha256,
-    ).digest()
-    try:
-        actual_sig = _b64url_decode(encoded_sig)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token signature encoding",
-        ) from exc
-
-    if not hmac.compare_digest(expected_sig, actual_sig):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token signature",
-        )
-
-    try:
-        payload = json.loads(_b64url_decode(encoded_payload).decode("utf-8"))
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token payload",
-        ) from exc
-
-    if int(payload.get("exp", 0)) < int(time.time()):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token expired",
-        )
-
-    return payload
-
-
-def get_current_user(authorization: str | None = Header(default=None)) -> dict:
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or invalid Authorization header",
-        )
-    token = authorization.removeprefix("Bearer ").strip()
-    return verify_access_token(token)
-
-
-def get_db_connection():
-    database_url = os.getenv("DATABASE_URL")
-    if not database_url:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="DATABASE_URL is not set",
-        )
-    try:
-        return psycopg.connect(database_url, connect_timeout=3)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Database error: {exc}",
-        ) from exc
-
 
 @app.get("/health")
 def health():
