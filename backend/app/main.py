@@ -1,11 +1,12 @@
 from fastapi import FastAPI
 
 from app.db import get_db_connection
-from app.routers import auth, ws
+from app.routers import auth, channels, ws
 
 app = FastAPI(title="VPC Chat App")
 app.include_router(auth.router)
 app.include_router(ws.router)
+app.include_router(channels.router)
 
 
 @app.get("/health")
