@@ -4,10 +4,11 @@ import hmac
 import json
 import os
 import time
+from typing import Annotated
 from fastapi import FastAPI, Header, HTTPException, status
 import psycopg
 from psycopg import errors as pg_errors
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 from pwdlib import PasswordHash
 
 app = FastAPI(title="VPC Chat App")
@@ -16,7 +17,7 @@ TOKEN_TTL_SECONDS = 60 * 60 * 24  # 24 saat
 
 
 class AuthRequest(BaseModel):
-    username: str = Field(min_length=3, max_length=32)
+    username: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=32)]
     password: str = Field(min_length=8, max_length=128)
 
 
@@ -142,7 +143,7 @@ def health_db():
 
 @app.post("/auth/register", status_code=status.HTTP_201_CREATED)
 def register(payload: AuthRequest):
-    username = payload.username.strip()
+    username = payload.username
     hashed = password_hasher.hash(payload.password)
 
     with get_db_connection() as conn:
@@ -172,7 +173,7 @@ def register(payload: AuthRequest):
 
 @app.post("/auth/login")
 def login(payload: AuthRequest):
-    username = payload.username.strip()
+    username = payload.username
 
     with get_db_connection() as conn:
         with conn.cursor() as cur:
