@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, StringConstraints
 from psycopg import errors as pg_errors
 
@@ -109,3 +109,29 @@ def open_direct_channel(payload: DirectCreate, response: Response, user: dict = 
                 cur.execute("SELECT id FROM channels WHERE direct_key = %s", (key,))
                 channel_id = cur.fetchone()[0]
     return {"id": channel_id, "type": "direct", "with": payload.username}
+
+@router.get("/{channel_id}/messages")
+def list_messages(channel_id: int, limit: int = Query(default=50, ge=1, le=200), user: dict = Depends(get_current_user)):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM channels WHERE id = %s", (channel_id,))
+            if not cur.fetchone():
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "Channel not found")
+            cur.execute(
+                "SELECT 1 FROM channel_members WHERE channel_id = %s AND user_id = %s",
+                (channel_id, int(user["sub"])),
+            )
+            if not cur.fetchone():
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "Not a member of this channel")
+            cur.execute(
+                "SELECT m.id, u.username, m.content, m.created_at FROM messages m "
+                "JOIN users u ON u.id = m.user_id "
+                "WHERE m.channel_id = %s ORDER BY m.id DESC LIMIT %s",
+                (channel_id, limit),
+            )
+            rows = cur.fetchall()
+    rows.reverse()
+    return [
+        {"id": r[0], "channel_id": channel_id, "username": r[1], "text": r[2], "created_at": r[3].isoformat()}
+        for r in rows
+    ]
