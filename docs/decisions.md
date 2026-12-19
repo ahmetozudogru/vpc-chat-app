@@ -4,11 +4,25 @@ One line per decision, with the reason.
 
 - Language: the repo and all docs are written in English.
 - Backend: Python & FastAPI. Real-time chat needs many long-lived WebSocket connections; FastAPI supports WebSockets natively and lets WebSocket endpoints use Depends/Cookie/Query, which I will use to identify the connecting user. Suggested during planning; other FastAPI-specific reasons still to be verified.
-- Database: PostgreSQL. Relational data (users, messages) with concurrent reads and writes. Suggested during planning.
+- Database: PostgreSQL. Relational data (users, channels, messages) with concurrent reads and writes. Suggested during planning.
+- Database driver: psycopg, the current official PostgreSQL driver for Python.
 - Containers: Docker, to learn core DevOps tooling.
 - Reverse proxy: Nginx, serves the frontend and forwards /api and WebSocket traffic.
 - Cloud: AWS, because I already know it.
 - Access control: WireGuard, the app is reachable only over VPN.
 - Infrastructure as code: Terraform. Ansible will be added to the roadmap.
+- Password storage: Argon2 via pwdlib, a slow memory-hard hash, so stolen hashes are expensive to crack.
+- Sessions: own HMAC-signed token valid for 24 hours, to learn how tokens work. Downside: a single token cannot be revoked.
+- Input rules: defined once in the Pydantic model, trimming happens before the length check, so a username of only spaces is rejected.
+- WebSocket auth: the token is sent as the first message, not in the URL, because browsers cannot set an Authorization header on WebSockets and URLs end up in logs. No token within 5 seconds or an invalid one closes the connection with code 1008.
+- Channel model: group chats and direct messages use the same tables, no roles. Anyone logged in can create a group channel, only its creator adds members. A direct chat is a two-member channel of type direct.
+- Duplicate direct chats: direct_key (smaller id, colon, larger id) is UNIQUE and the insert uses ON CONFLICT DO NOTHING, so the database prevents duplicates even for simultaneous requests.
+- Direct channels never accept extra members, so they always stay two people.
+- WebSocket messages: membership is checked in the database on every message, not only at connect time, and the message is saved before it is delivered, only to members who are connected.
+- Blocking database code inside WebSocket handlers runs with asyncio.to_thread, so one slow query does not freeze all connections.
+- Message history: GET /channels/{id}/messages returns the newest 50 messages (limit 1-200), oldest first. A non-existing channel gives 404 and a non-member gets 403, which tells outsiders that a channel id exists; accepted for this project.
+- Code layout: main.py only creates the app and includes routers; db.py holds the database connection, security.py holds password and token code, routers/ holds auth, channels and ws.
 
-Open: Redis role (decide when WebSocket works), frontend choice, NAT option, region.
+Known weaknesses (to fix later): database error details are returned to the client, tokens cannot be revoked one by one, the database container has no named volume yet (planned in 2.8).
+
+Open: Redis role (decide when WebSocket works per channel), frontend choice, JWT library instead of own token, NAT option, region, WireGuard routing to the VPC (MASQUERADE or route table), Terraform and Ansible intro study before phase 5.
