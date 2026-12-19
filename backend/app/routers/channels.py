@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException,status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, StringConstraints
 from psycopg import errors as pg_errors
 
@@ -72,3 +72,40 @@ def add_member(channel_id: int, payload: MemberAdd, user: dict = Depends(get_cur
             except pg_errors.UniqueViolation as exc:
                 raise HTTPException(status.HTTP_409_CONFLICT, "Already a member") from exc
     return {"channel_id": channel_id, "username": payload.username}
+
+class DirectCreate(BaseModel):
+    username: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=32)]
+
+
+@router.post("/direct")
+def open_direct_channel(payload: DirectCreate, response: Response, user: dict = Depends(get_current_user)):
+    me_id = int(user["sub"])
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM users WHERE username = %s", (payload.username,))
+            target = cur.fetchone()
+            if not target:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+            other_id = target[0]
+            if other_id == me_id:
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cannot open a direct chat with yourself")
+
+            key = f"{min(me_id, other_id)}:{max(me_id, other_id)}"
+            cur.execute(
+                "INSERT INTO channels (type, direct_key, created_by) "
+                "VALUES ('direct', %s, %s) "
+                "ON CONFLICT (direct_key) DO NOTHING RETURNING id",
+                (key, me_id),
+            )
+            row = cur.fetchone()
+            if row:
+                channel_id = row[0]
+                cur.execute(
+                    "INSERT INTO channel_members (channel_id, user_id) VALUES (%s, %s), (%s, %s)",
+                    (channel_id, me_id, channel_id, other_id),
+                )
+                response.status_code = status.HTTP_201_CREATED
+            else:
+                cur.execute("SELECT id FROM channels WHERE direct_key = %s", (key,))
+                channel_id = cur.fetchone()[0]
+    return {"id": channel_id, "type": "direct", "with": payload.username}
