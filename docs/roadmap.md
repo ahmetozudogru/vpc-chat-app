@@ -10,10 +10,10 @@ Estimated durations assume 1-2 hours of study per day.
 |---|---|---|---|
 | 0 | 2-4 days | Finish remaining AWS course sections | Done |
 | 1 | 1-1.5 weeks | Docker and Linux basics | Done |
-| 2 | 2-3 weeks | Local MVP with docker-compose: Nginx, API, PostgreSQL, Redis | In progress |
+| 2 | 2-3 weeks | Local MVP with docker-compose: Nginx, API, PostgreSQL, Redis (if needed) | In progress |
 | 3 | 1-2 weeks | Manual AWS setup: VPC, subnets, security groups, EC2, RDS, S3, IAM | Todo |
 | 4 | 1 week | WireGuard VPN, private-only access | Todo |
-| 5 | 1-2 weeks | Rebuild the infrastructure with Terraform | Todo |
+| 5 | 1-2 weeks | Rebuild the infrastructure with Terraform, then configure servers with Ansible | Todo |
 | 6 | 1 week | CI/CD with GitHub Actions, CloudWatch and Budget alarms, documentation | Todo |
 | 7 (optional) | - | Public access: ALB, ACM, Route 53 | Todo |
 
@@ -23,9 +23,18 @@ Estimated durations assume 1-2 hours of study per day.
 - [x] 2.1 Backend skeleton: FastAPI with /health, Dockerfile
 - [x] 2.2 PostgreSQL container, .env and .env.example, users and messages tables
 - [x] 2.3 Authentication: register and login with hashed passwords
-- [ ] 2.4 WebSocket messaging, messages saved to the database
+- [ ] 2.4 Channels and real-time messaging
+  - [x] 2.4a Authenticated /ws (token as first message)
+  - [x] 2.4b Broadcast to all connected clients (single shared room)
+  - [x] 2.4c Channel schema: channels, channel_members, messages(channel_id)
+  - [x] 2.4d Split code into db.py, security.py and routers/
+  - [x] 2.4e POST and GET /channels
+  - [x] 2.4f POST /channels/{id}/members (creator only)
+  - [x] 2.4g Direct chats: two-member direct channel, direct_key prevents duplicates
+  - [x] 2.4h Channel-based WebSocket, messages saved, GET /channels/{id}/messages
+  - [ ] 2.4i Evidence in runbook.md, decisions.md and roadmap.md updated
 - [ ] 2.5 Redis pub/sub for message distribution (if the Redis decision says yes)
-- [ ] 2.6 Frontend: login screen, channel, message box, message list
+- [ ] 2.6 Frontend: login screen, channel list, direct chat, message box, message list
 - [ ] 2.7 Nginx: static files, /api and WebSocket proxying
-- [ ] 2.8 Compose layout: one docker-compose.yml, network, volume, healthcheck
+- [ ] 2.8 Compose layout: one docker-compose.yml, network, named volume, healthcheck
 - [ ] 2.9 README: setup and run steps
