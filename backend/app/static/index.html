@@ -1,1 +1,26 @@
-<h1>VPC Chat</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VPC Chat</title>
+</head>
+<body>
+  <h1>VPC Chat</h1>
+
+  <section id="login-view">
+    <form id="login-form">
+      <input id="username" type="text" placeholder="Username" autocomplete="username" required>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit">Log in</button>
+    </form>
+    <p id="login-error"></p>
+  </section>
+
+  <section id="chat-view" hidden>
+    <p>Logged in as <strong id="current-user"></strong></p>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
