@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.db import get_db_connection
 from app.routers import auth, channels, ws
@@ -21,3 +24,6 @@ def health_db():
             cur.execute("SELECT 1")
             cur.fetchone()
     return {"status": "ok", "db": "connected"}
+
+
+app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="static")
