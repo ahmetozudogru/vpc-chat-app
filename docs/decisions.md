@@ -22,7 +22,8 @@ One line per decision, with the reason.
 - Blocking database code inside WebSocket handlers runs with asyncio.to_thread, so one slow query does not freeze all connections.
 - Message history: GET /channels/{id}/messages returns the newest 50 messages (limit 1-200), oldest first. A non-existing channel gives 404 and a non-member gets 403, which tells outsiders that a channel id exists; accepted for this project.
 - Code layout: main.py only creates the app and includes routers; db.py holds the database connection, security.py holds password and token code, routers/ holds auth, channels and ws.
+- Redis: not used for now. One backend instance is enough, and the in-memory connected dict in ws.py serves it. A second backend instance would need Redis pub/sub so messages reach users connected to the other instance. Planned as optional step 2.10.
 
 Known weaknesses (to fix later): database error details are returned to the client, tokens cannot be revoked one by one, the database container has no named volume yet (planned in 2.8).
 
-Open: Redis role (decide when WebSocket works per channel), frontend choice, JWT library instead of own token, NAT option, region, WireGuard routing to the VPC (MASQUERADE or route table), Terraform and Ansible intro study before phase 5.
+Open: frontend choice, JWT library instead of own token, NAT option, region, WireGuard routing to the VPC (MASQUERADE or route table), Terraform and Ansible intro study before phase 5.
