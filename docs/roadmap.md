@@ -10,7 +10,7 @@ Estimated durations assume 1-2 hours of study per day.
 |---|---|---|---|
 | 0 | 2-4 days | Finish remaining AWS course sections | Done |
 | 1 | 1-1.5 weeks | Docker and Linux basics | Done |
-| 2 | 2-3 weeks | Local MVP with docker-compose: Nginx, API, PostgreSQL, Redis (if needed) | In progress |
+| 2 | 2-3 weeks | Local MVP with docker-compose: Nginx, API, PostgreSQL (Redis optional, step 2.10) | In progress |
 | 3 | 1-2 weeks | Manual AWS setup: VPC, subnets, security groups, EC2, RDS, S3, IAM | Todo |
 | 4 | 1 week | WireGuard VPN, private-only access | Todo |
 | 5 | 1-2 weeks | Rebuild the infrastructure with Terraform, then configure servers with Ansible | Todo |
@@ -33,8 +33,8 @@ Estimated durations assume 1-2 hours of study per day.
   - [x] 2.4g Direct chats: two-member direct channel, direct_key prevents duplicates
   - [x] 2.4h Channel-based WebSocket, messages saved, GET /channels/{id}/messages
   - [x] 2.4i Evidence in runbook.md, decisions.md and roadmap.md updated
-- [ ] 2.5 Redis pub/sub for message distribution (if the Redis decision says yes)
 - [ ] 2.6 Frontend: login screen, channel list, direct chat, message box, message list
 - [ ] 2.7 Nginx: static files, /api and WebSocket proxying
 - [ ] 2.8 Compose layout: one docker-compose.yml, network, named volume, healthcheck
 - [ ] 2.9 README: setup and run steps
+- [ ] 2.10 (optional) Redis pub/sub for message distribution, only if a second backend instance is needed (see decisions.md)
