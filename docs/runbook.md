@@ -197,7 +197,36 @@ count: 2 (expected 2)
 texts: ['order two', 'order three'] (expected ['order two', 'order three'])
 ~~~
 
-Not verified yet: closing of a WebSocket that sends no token within 5 seconds, a login with a username of only spaces, and whether the WebSocket stays open after an invalid message.
+Follow-up checks for the three items that were not verified earlier:
+
+1. A WebSocket that sends no token is closed after 5 seconds with code 1008:
+
+~~~
+$ docker exec vpcchat-backend python /tmp/test_timeout.py
+closed after 5.0 seconds
+code: 1008
+~~~
+
+2. A login with a username of only spaces returns 422, and the reason is the username length, not the password (headers other than the status line omitted):
+
+~~~
+$ curl -i -X POST http://localhost:8000/auth/login -H 'Content-Type: application/json' -d '{"username":"    ","password":"dummy-pass-123"}'
+HTTP/1.1 422 Unprocessable Content
+{"detail":[{"type":"string_too_short","loc":["body","username"],"msg":"String should have at least 3 characters","input":"    ","ctx":{"min_length":3}}]}
+~~~
+
+3. The WebSocket stays open after invalid messages (bad JSON, missing text, blank text):
+
+~~~
+$ docker exec -it vpcchat-backend python /tmp/test_invalid.py
+first reply: {"type":"ready","username":"deneme"}
+bad JSON -> {"type":"error","detail":"Invalid message format"}
+missing text -> {"type":"error","detail":"Invalid message format"}
+blank text -> {"type":"error","detail":"Text must be 1-2000 characters"}
+PASS: connection stayed open after 3 invalid messages
+~~~
+
+Not verified yet: two concurrent requests creating a single direct channel through ON CONFLICT, and the CHECK and UNIQUE rules seen on the live table with `\d channels`.
 
 ## Error log
 | Date | Error | Fix |
