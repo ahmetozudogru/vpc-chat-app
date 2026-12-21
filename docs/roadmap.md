@@ -33,13 +33,16 @@ Estimated durations assume 1-2 hours of study per day.
   - [x] 2.4g Direct chats: two-member direct channel, direct_key prevents duplicates
   - [x] 2.4h Channel-based WebSocket, messages saved, GET /channels/{id}/messages
   - [x] 2.4i Evidence in runbook.md, decisions.md and roadmap.md updated
-- [~] 2.6 Frontend: login screen, channel list, direct chat, message box, message list
+- [~] 2.6 Frontend: auth, channel list, direct/group chats, message box, message list
   - [x] 2.6a Serve static frontend files from backend
   - [x] 2.6b Login form and auth flow (localStorage)
   - [x] 2.6c Dark theme stylesheet
   - [x] 2.6d Channel list and session restore (/auth/me)
-  - [ ] 2.6e Message history, composer, and live WebSocket
-  - [ ] 2.6f Direct chat creation
+  - [x] 2.6e Message history, composer, and live WebSocket (/ws)
+  - [x] 2.6f Leave group / close DM (hidden flag for DMs, last-member deletion for groups)
+  - [ ] 2.6g Register UI (toggle on login screen, POST /auth/register)
+  - [ ] 2.6h Direct chat creation by username (unhide if previously closed)
+  - [ ] 2.6i Group creation and add member by username
 - [ ] 2.7 Nginx: static files, /api and WebSocket proxying
 - [ ] 2.8 Compose layout: one docker-compose.yml, network, named volume, healthcheck
 - [ ] 2.9 README: setup and run steps
