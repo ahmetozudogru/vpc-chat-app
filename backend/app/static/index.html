@@ -7,9 +7,8 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <h1>VPC Chat</h1>
-
   <section id="login-view">
+    <h1>VPC Chat</h1>
     <form id="login-form">
       <input id="username" type="text" placeholder="Username" autocomplete="username" required>
       <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
@@ -19,11 +18,25 @@
   </section>
 
   <section id="chat-view" hidden>
-    <p>Logged in as <strong id="current-user"></strong></p>
-    <button id="logout-btn" type="button">Log out</button>
-    <h2>Channels</h2>
-    <ul id="channel-list"></ul>
-    <p id="channel-error"></p>
+    <aside class="sidebar">
+      <h2 class="sidebar-header">Channels</h2>
+      <ul id="channel-list"></ul>
+      <p id="channel-error"></p>
+      <div class="user-bar">
+        <span>Logged in as <strong id="current-user"></strong></span>
+        <button id="logout-btn" type="button">Log out</button>
+      </div>
+    </aside>
+
+    <main class="chat-main">
+      <header class="chat-header" id="active-channel-title">Select a channel</header>
+      <ul id="message-list"></ul>
+      <p id="chat-error"></p>
+      <form id="message-form" hidden>
+        <input id="message-input" type="text" placeholder="Message channel" autocomplete="off" required>
+        <button type="submit">Send</button>
+      </form>
+    </main>
   </section>
 
   <script src="/app.js"></script>
