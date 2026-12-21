@@ -57,11 +57,79 @@ function formatChannelLabel(ch) {
   return ch.name ? `${ch.name} (${ch.type})` : `Channel #${ch.id} (${ch.type})`;
 }
 
+function createChannelIcon(type) {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.classList.add("channel-icon");
+
+  if (type === "direct") {
+    const circle = document.createElementNS(svgNS, "circle");
+    circle.setAttribute("cx", "12");
+    circle.setAttribute("cy", "8");
+    circle.setAttribute("r", "4");
+    const pathEl = document.createElementNS(svgNS, "path");
+    pathEl.setAttribute("d", "M4 20c0-4 3.6-7 8-7s8 3 8 7");
+    svg.append(circle, pathEl);
+  } else {
+    const p1 = document.createElementNS(svgNS, "path");
+    p1.setAttribute("d", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2");
+    const c1 = document.createElementNS(svgNS, "circle");
+    c1.setAttribute("cx", "9");
+    c1.setAttribute("cy", "7");
+    c1.setAttribute("r", "4");
+    const p2 = document.createElementNS(svgNS, "path");
+    p2.setAttribute("d", "M22 21v-2a4 4 0 0 0-3-3.87");
+    const p3 = document.createElementNS(svgNS, "path");
+    p3.setAttribute("d", "M16 3.13a4 4 0 0 1 0 7.75");
+    svg.append(p1, c1, p2, p3);
+  }
+  return svg;
+}
+
+function formatMessageTime(isoString) {
+  if (!isoString) return "";
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("tr-TR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function appendMessage(msg) {
   const li = document.createElement("li");
+  li.classList.add("message-row");
+
   const sender = msg.username || (msg.user_id ? `User #${msg.user_id}` : "System");
-  const text = msg.text ?? msg.content ?? "";
-  li.textContent = `${sender}: ${text}`;
+  const current = localStorage.getItem("username");
+  if (current && sender === current) {
+    li.classList.add("own");
+  }
+
+  const meta = document.createElement("div");
+  meta.classList.add("message-meta");
+
+  const authorEl = document.createElement("span");
+  authorEl.classList.add("message-author");
+  authorEl.textContent = sender;
+
+  const timeEl = document.createElement("time");
+  timeEl.classList.add("message-time");
+  timeEl.textContent = formatMessageTime(msg.created_at);
+
+  meta.append(authorEl, timeEl);
+
+  const textEl = document.createElement("div");
+  textEl.classList.add("message-text");
+  textEl.textContent = msg.text ?? msg.content ?? "";
+
+  li.append(meta, textEl);
   messageList.appendChild(li);
   messageList.scrollTop = messageList.scrollHeight;
 }
@@ -183,8 +251,14 @@ function renderChannels(channels) {
   channelList.textContent = "";
   for (const ch of channels) {
     const li = document.createElement("li");
+    li.classList.add("channel-item");
     li.dataset.channelId = String(ch.id);
-    li.textContent = formatChannelLabel(ch);
+
+    const icon = createChannelIcon(ch.type);
+    const label = document.createElement("span");
+    label.textContent = ch.name || `Channel #${ch.id}`;
+
+    li.append(icon, label);
     li.addEventListener("click", () => {
       selectChannel(ch);
     });

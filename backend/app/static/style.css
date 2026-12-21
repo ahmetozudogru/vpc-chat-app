@@ -181,3 +181,84 @@ button:hover {
 #login-view[hidden] {
   display: none;
 }
+
+:root {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.channel-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.channel-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: var(--muted);
+}
+
+.message-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 72%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  gap: 4px;
+}
+
+.message-row.own {
+  align-self: flex-end;
+  background: #3b4270;
+  border-color: #5865f2;
+}
+
+.message-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.message-author {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.message-time {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+
+.message-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.4;
+  font-size: 14px;
+}
+
+.message-row {
+  width: fit-content;
+  max-width: min(72%, 680px);
+  align-self: flex-start;
+}
+
+.message-row.own {
+  align-self: flex-end;
+}
+
+.message-text {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
