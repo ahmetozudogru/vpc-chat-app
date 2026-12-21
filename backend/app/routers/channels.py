@@ -36,8 +36,11 @@ def list_channels(user: dict = Depends(get_current_user)):
     with get_db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT c.id, c.type, c.name FROM channels c "
+                "SELECT c.id, c.type, COALESCE(c.name, u.username) FROM channels c "
                 "JOIN channel_members m ON m.channel_id = c.id "
+                "LEFT JOIN channel_members o ON o.channel_id = c.id "
+                "AND c.type = 'direct' AND o.user_id <> m.user_id "
+                "LEFT JOIN users u ON u.id = o.user_id "
                 "WHERE m.user_id = %s ORDER BY c.id",
                 (user["sub"],),
             )
