@@ -40,7 +40,7 @@ Estimated durations assume 1-2 hours of study per day.
   - [x] 2.6d Channel list and session restore (/auth/me)
   - [x] 2.6e Message history, composer, and live WebSocket (/ws)
   - [x] 2.6f Leave group / close DM (hidden flag for DMs, last-member deletion for groups)
-  - [ ] 2.6g Register UI (toggle on login screen, POST /auth/register)
+  - [x] 2.6g Register UI (toggle on login screen, POST /auth/register)
   - [ ] 2.6h Direct chat creation by username (unhide if previously closed)
   - [ ] 2.6i Group creation and add member by username
 - [ ] 2.7 Nginx: static files, /api and WebSocket proxying

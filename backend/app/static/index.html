@@ -12,9 +12,11 @@
     <form id="login-form">
       <input id="username" type="text" placeholder="Username" autocomplete="username" required>
       <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-      <button type="submit">Log in</button>
+      <button id="auth-submit-btn" type="submit">Log in</button>
     </form>
+    <button id="auth-toggle-btn" type="button" class="link-btn">Create an account</button>
     <p id="login-error"></p>
+    <p id="login-status"></p>
   </section>
 
   <section id="chat-view" hidden>

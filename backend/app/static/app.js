@@ -1,6 +1,33 @@
 const loginView = document.getElementById("login-view");
 const chatView = document.getElementById("chat-view");
 const loginForm = document.getElementById("login-form");
+const authSubmitBtn = document.getElementById("auth-submit-btn");
+const authToggleBtn = document.getElementById("auth-toggle-btn");
+const loginStatus = document.getElementById("login-status");
+let authMode = "login";
+
+function setAuthMode(mode) {
+  authMode = mode;
+  loginError.textContent = "";
+  if (mode === "register") {
+    authSubmitBtn.textContent = "Create account";
+    authToggleBtn.textContent = "Already have an account? Log in";
+    const pwdEl = document.getElementById("password");
+    if (pwdEl) pwdEl.autocomplete = "new-password";
+  } else {
+    authSubmitBtn.textContent = "Log in";
+    authToggleBtn.textContent = "Create an account";
+    const pwdEl = document.getElementById("password");
+    if (pwdEl) pwdEl.autocomplete = "current-password";
+  }
+}
+
+if (authToggleBtn) {
+  authToggleBtn.addEventListener("click", () => {
+    loginStatus.textContent = "";
+    setAuthMode(authMode === "login" ? "register" : "login");
+  });
+}
 const loginError = document.getElementById("login-error");
 const currentUser = document.getElementById("current-user");
 const logoutBtn = document.getElementById("logout-btn");
@@ -390,6 +417,36 @@ loginForm.addEventListener("submit", async (event) => {
 
   let response;
   try {
+    if (authMode === "register") {
+      if (loginStatus) loginStatus.textContent = "";
+      let regRes;
+      try {
+        regRes = await fetch("/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+      } catch {
+        loginError.textContent = "Network error while registering";
+        return;
+      }
+
+      if (regRes.status === 409) {
+        loginError.textContent = "Username already exists";
+        return;
+      }
+      if (!regRes.ok) {
+        loginError.textContent = `Registration failed (${regRes.status})`;
+        return;
+      }
+
+      const pwdEl = document.getElementById("password");
+      if (pwdEl) pwdEl.value = "";
+      setAuthMode("login");
+      if (loginStatus) loginStatus.textContent = "Account created. You can log in now.";
+      return;
+    }
+
     response = await fetch("/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
