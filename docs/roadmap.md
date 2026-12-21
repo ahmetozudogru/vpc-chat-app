@@ -37,7 +37,7 @@ Estimated durations assume 1-2 hours of study per day.
   - [x] 2.6a Serve static frontend files from backend
   - [x] 2.6b Login form and auth flow (localStorage)
   - [x] 2.6c Dark theme stylesheet
-  - [ ] 2.6d Channel list and session restore (/auth/me)
+  - [x] 2.6d Channel list and session restore (/auth/me)
   - [ ] 2.6e Message history, composer, and live WebSocket
   - [ ] 2.6f Direct chat creation
 - [ ] 2.7 Nginx: static files, /api and WebSocket proxying
