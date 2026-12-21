@@ -262,3 +262,34 @@ body {
   overflow-wrap: anywhere;
   word-break: normal;
 }
+
+.channel-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.channel-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.channel-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.channel-close-btn:hover {
+  background: rgba(237, 66, 69, 0.18);
+  color: #ed4245;
+}

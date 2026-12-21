@@ -247,6 +247,45 @@ async function selectChannel(channel) {
   connectChannelSocket(channel.id, token);
 }
 
+async function leaveOrCloseChannel(ch) {
+  const token = getToken();
+  if (!token) {
+    clearSession();
+    return;
+  }
+
+  let response;
+  try {
+    response = await fetch(`/channels/${ch.id}/members/me`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    channelError.textContent = "Network error while leaving channel";
+    return;
+  }
+
+  if (response.status === 401) {
+    clearSession();
+    return;
+  }
+
+  if (!response.ok) {
+    channelError.textContent = `Failed to update channel (${response.status})`;
+    return;
+  }
+
+  if (activeChannelId === ch.id) {
+    closeSocket();
+    activeChannelId = null;
+    messageList.textContent = "";
+    activeChannelTitle.textContent = "Select a channel";
+    messageForm.hidden = true;
+  }
+
+  await loadChannels(token);
+}
+
 function renderChannels(channels) {
   channelList.textContent = "";
   for (const ch of channels) {
@@ -254,11 +293,25 @@ function renderChannels(channels) {
     li.classList.add("channel-item");
     li.dataset.channelId = String(ch.id);
 
+    const left = document.createElement("div");
+    left.classList.add("channel-item-left");
+
     const icon = createChannelIcon(ch.type);
     const label = document.createElement("span");
     label.textContent = ch.name || `Channel #${ch.id}`;
+    left.append(icon, label);
 
-    li.append(icon, label);
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.classList.add("channel-close-btn");
+    closeBtn.title = ch.type === "direct" ? "Close DM" : "Leave group";
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      leaveOrCloseChannel(ch);
+    });
+
+    li.append(left, closeBtn);
     li.addEventListener("click", () => {
       selectChannel(ch);
     });

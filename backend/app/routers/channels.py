@@ -41,7 +41,7 @@ def list_channels(user: dict = Depends(get_current_user)):
                 "LEFT JOIN channel_members o ON o.channel_id = c.id "
                 "AND c.type = 'direct' AND o.user_id <> m.user_id "
                 "LEFT JOIN users u ON u.id = o.user_id "
-                "WHERE m.user_id = %s ORDER BY c.id",
+                "WHERE m.user_id = %s AND COALESCE(m.hidden, FALSE) = FALSE ORDER BY c.id",
                 (user["sub"],),
             )
             rows = cur.fetchall()
@@ -138,3 +138,58 @@ def list_messages(channel_id: int, limit: int = Query(default=50, ge=1, le=200),
         {"id": r[0], "channel_id": channel_id, "username": r[1], "text": r[2], "created_at": r[3].isoformat()}
         for r in rows
     ]
+
+@router.delete("/{channel_id}/members/me")
+def leave_or_close_channel(
+    channel_id: int,
+    current_user: dict = Depends(get_current_user),
+):
+    user_id = int(current_user["sub"])
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT c.type
+                FROM channels c
+                JOIN channel_members cm ON cm.channel_id = c.id
+                WHERE c.id = %s AND cm.user_id = %s
+                """,
+                (channel_id, user_id),
+            )
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="Channel not found or not a member")
+
+            channel_type = row[0]
+
+            if channel_type == "direct":
+                cur.execute(
+                    """
+                    UPDATE channel_members
+                    SET hidden = TRUE
+                    WHERE channel_id = %s AND user_id = %s
+                    """,
+                    (channel_id, user_id),
+                )
+                conn.commit()
+                return {"status": "hidden", "channel_id": channel_id}
+
+            # group: üyelikten çık
+            cur.execute(
+                "DELETE FROM channel_members WHERE channel_id = %s AND user_id = %s",
+                (channel_id, user_id),
+            )
+            cur.execute(
+                "SELECT COUNT(*) FROM channel_members WHERE channel_id = %s",
+                (channel_id,),
+            )
+            remaining = cur.fetchone()[0]
+
+            deleted = False
+            if remaining == 0:
+                cur.execute("DELETE FROM messages WHERE channel_id = %s", (channel_id,))
+                cur.execute("DELETE FROM channels WHERE id = %s", (channel_id,))
+                deleted = True
+
+            conn.commit()
+            return {"status": "deleted" if deleted else "left", "channel_id": channel_id}
