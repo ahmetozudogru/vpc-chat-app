@@ -383,3 +383,46 @@ body {
 #add-member-form[hidden] {
   display: none;
 }
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.header-btn {
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 6px;
+}
+
+.header-btn:hover {
+  background: var(--bg-input);
+  color: var(--text);
+}
+
+#member-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+#member-list li {
+  background: var(--bg-input);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.header-actions[hidden],
+#member-list[hidden] {
+  display: none;
+}

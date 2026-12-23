@@ -46,7 +46,18 @@
     </aside>
 
     <main class="chat-main">
-      <header class="chat-header" id="active-channel-title">Select a channel</header>
+      <header class="chat-header">
+        <span id="active-channel-title">Select a channel</span>
+        <div id="group-actions" class="header-actions" hidden>
+          <button id="toggle-add-member" class="header-btn" type="button" title="Add member" aria-label="Add member">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>
+          </button>
+          <button id="toggle-members" class="header-btn" type="button" title="Members" aria-label="Members">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c2.500.8 4 2.800 4 6"/></svg>
+          </button>
+        </div>
+      </header>
+      <ul id="member-list" hidden></ul>
       <form id="add-member-form" hidden>
         <input id="member-username" type="text" placeholder="Add member by username" autocomplete="off" minlength="3" maxlength="32" required>
         <button type="submit">Add</button>

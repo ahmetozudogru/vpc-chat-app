@@ -268,7 +268,7 @@ async function selectChannel(channel) {
   highlightActiveChannel();
   activeChannelTitle.textContent = formatChannelLabel(channel);
   messageForm.hidden = false;
-  document.getElementById("add-member-form").hidden = channel.type !== "group";
+  resetGroupHeader(channel.type === "group");
   document.getElementById("add-member-status").textContent = "";
   messageList.textContent = "";
 
@@ -310,7 +310,7 @@ async function leaveOrCloseChannel(ch) {
     messageList.textContent = "";
     activeChannelTitle.textContent = "Select a channel";
     messageForm.hidden = true;
-    document.getElementById("add-member-form").hidden = true;
+    resetGroupHeader(false);
   }
 
   await loadChannels(token);
@@ -380,7 +380,7 @@ async function showChat(username, token) {
   currentUser.textContent = username;
   loginView.hidden = true;
   chatView.hidden = false;
-  document.getElementById("add-member-form").hidden = true;
+  resetGroupHeader(false);
   await loadChannels(token);
 }
 
@@ -649,4 +649,59 @@ addMemberForm.addEventListener("submit", async (event) => {
 
   addMemberForm.reset();
   addMemberStatus.textContent = `${data.username} added`;
+});
+
+function resetGroupHeader(isGroup) {
+  document.getElementById("group-actions").hidden = !isGroup;
+  document.getElementById("add-member-form").hidden = true;
+  document.getElementById("member-list").hidden = true;
+}
+
+const memberList = document.getElementById("member-list");
+
+document.getElementById("toggle-add-member").addEventListener("click", () => {
+  memberList.hidden = true;
+  addMemberForm.hidden = !addMemberForm.hidden;
+  addMemberStatus.textContent = "";
+  if (!addMemberForm.hidden) memberUsername.focus();
+});
+
+document.getElementById("toggle-members").addEventListener("click", async () => {
+  addMemberForm.hidden = true;
+  if (!memberList.hidden) {
+    memberList.hidden = true;
+    return;
+  }
+
+  const channelId = activeChannelId;
+  let response;
+  try {
+    response = await fetch(`/channels/${channelId}/members`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    });
+  } catch {
+    chatError.textContent = "Network error while loading members";
+    return;
+  }
+
+  if (response.status === 401) {
+    clearSession();
+    return;
+  }
+
+  if (!response.ok) {
+    chatError.textContent = `Failed to load members (${response.status})`;
+    return;
+  }
+
+  const members = await response.json();
+  if (channelId !== activeChannelId) return;
+
+  memberList.textContent = "";
+  for (const member of members) {
+    const li = document.createElement("li");
+    li.textContent = member.username;
+    memberList.append(li);
+  }
+  memberList.hidden = false;
 });
