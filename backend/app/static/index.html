@@ -22,12 +22,15 @@
   <section id="chat-view" hidden>
     <aside class="sidebar">
       <h2 class="sidebar-header">Channels</h2>
-      <form id="dm-form">
-        <input id="dm-username" type="text" placeholder="Username" autocomplete="off" minlength="3" maxlength="32" required>
-        <button type="submit">New DM</button>
-      </form>
       <ul id="channel-list"></ul>
       <p id="channel-error"></p>
+      <details id="new-chat">
+        <summary>+ New conversation</summary>
+        <form id="dm-form">
+          <input id="dm-username" type="text" placeholder="Username" autocomplete="off" minlength="3" maxlength="32" required>
+          <button type="submit">Start DM</button>
+        </form>
+      </details>
       <div class="user-bar">
         <span>Logged in as <strong id="current-user"></strong></span>
         <button id="logout-btn" type="button">Log out</button>

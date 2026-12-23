@@ -314,3 +314,27 @@ body {
   font-size: 13px;
   min-height: 18px;
 }
+
+#new-chat {
+  padding: 8px;
+}
+
+#new-chat summary {
+  display: block;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--bg-input);
+  text-align: center;
+  cursor: pointer;
+}
+
+#new-chat summary:hover {
+  background: var(--accent);
+}
+
+#dm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}

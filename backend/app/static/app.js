@@ -537,6 +537,7 @@ dmForm.addEventListener("submit", async (event) => {
   }
 
   dmForm.reset();
+  document.getElementById("new-chat").open = false;
   await loadChannels(token);
   await selectChannel({ id: data.id, type: data.type, name: data.with });
 });
