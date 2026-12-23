@@ -338,7 +338,7 @@ function renderChannels(channels) {
     closeBtn.textContent = "×";
     closeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      leaveOrCloseChannel(ch);
+      confirmLeave(ch);
     });
 
     li.append(left, closeBtn);
@@ -705,3 +705,19 @@ document.getElementById("toggle-members").addEventListener("click", async () => 
   }
   memberList.hidden = false;
 });
+
+const confirmDialog = document.getElementById("confirm-dialog");
+
+function confirmLeave(ch) {
+  if (ch.type !== "group") {
+    leaveOrCloseChannel(ch);
+    return;
+  }
+  document.getElementById("confirm-text").textContent =
+    `Leave "${ch.name}"? If you created this group, it closes for everyone.`;
+  confirmDialog.returnValue = "cancel";
+  confirmDialog.onclose = () => {
+    if (confirmDialog.returnValue === "ok") leaveOrCloseChannel(ch);
+  };
+  confirmDialog.showModal();
+}

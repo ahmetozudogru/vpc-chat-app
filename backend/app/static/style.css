@@ -426,3 +426,28 @@ body {
 #member-list[hidden] {
   display: none;
 }
+
+#confirm-dialog {
+  background: var(--bg-sidebar);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 360px;
+}
+
+#confirm-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+#confirm-dialog form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.danger-btn,
+.danger-btn:hover {
+  background: #da373c;
+}
