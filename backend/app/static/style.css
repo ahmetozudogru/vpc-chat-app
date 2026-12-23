@@ -371,3 +371,15 @@ body {
 .chat-types .channel-icon {
   color: var(--text);
 }
+
+#add-member-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+#add-member-form[hidden] {
+  display: none;
+}

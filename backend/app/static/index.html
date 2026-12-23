@@ -47,6 +47,11 @@
 
     <main class="chat-main">
       <header class="chat-header" id="active-channel-title">Select a channel</header>
+      <form id="add-member-form" hidden>
+        <input id="member-username" type="text" placeholder="Add member by username" autocomplete="off" minlength="3" maxlength="32" required>
+        <button type="submit">Add</button>
+        <span id="add-member-status"></span>
+      </form>
       <ul id="message-list"></ul>
       <p id="chat-error"></p>
       <form id="message-form" hidden>

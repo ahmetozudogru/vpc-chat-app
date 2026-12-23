@@ -268,6 +268,8 @@ async function selectChannel(channel) {
   highlightActiveChannel();
   activeChannelTitle.textContent = formatChannelLabel(channel);
   messageForm.hidden = false;
+  document.getElementById("add-member-form").hidden = channel.type !== "group";
+  document.getElementById("add-member-status").textContent = "";
   messageList.textContent = "";
 
   await loadMessageHistory(channel.id, token);
@@ -308,6 +310,7 @@ async function leaveOrCloseChannel(ch) {
     messageList.textContent = "";
     activeChannelTitle.textContent = "Select a channel";
     messageForm.hidden = true;
+    document.getElementById("add-member-form").hidden = true;
   }
 
   await loadChannels(token);
@@ -377,6 +380,7 @@ async function showChat(username, token) {
   currentUser.textContent = username;
   loginView.hidden = true;
   chatView.hidden = false;
+  document.getElementById("add-member-form").hidden = true;
   await loadChannels(token);
 }
 
@@ -604,3 +608,45 @@ for (const [key, button] of Object.entries(typeButtons)) {
   button.prepend(createChannelIcon(key));
   button.addEventListener("click", () => pickChatType(key));
 }
+
+const addMemberForm = document.getElementById("add-member-form");
+const memberUsername = document.getElementById("member-username");
+const addMemberStatus = document.getElementById("add-member-status");
+
+addMemberForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const token = getToken();
+  if (!token) {
+    clearSession();
+    return;
+  }
+
+  let response;
+  try {
+    response = await fetch(`/channels/${activeChannelId}/members`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ username: memberUsername.value.trim() }),
+    });
+  } catch {
+    addMemberStatus.textContent = "Network error";
+    return;
+  }
+
+  if (response.status === 401) {
+    clearSession();
+    return;
+  }
+
+  const data = await response.json();
+  if (!response.ok) {
+    addMemberStatus.textContent = typeof data.detail === "string" ? data.detail : `Failed (${response.status})`;
+    return;
+  }
+
+  addMemberForm.reset();
+  addMemberStatus.textContent = `${data.username} added`;
+});
