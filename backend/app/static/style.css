@@ -339,3 +339,35 @@ body {
   gap: 8px;
   margin-top: 8px;
 }
+
+#new-chat .when-open,
+#new-chat[open] .when-closed,
+#dm-form[hidden],
+#group-form[hidden] {
+  display: none;
+}
+
+#new-chat[open] .when-open {
+  display: inline;
+}
+
+.chat-types {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chat-types button {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  background: var(--bg-input);
+}
+
+.chat-types button.selected {
+  background: var(--accent);
+}
+
+.chat-types .channel-icon {
+  color: var(--text);
+}

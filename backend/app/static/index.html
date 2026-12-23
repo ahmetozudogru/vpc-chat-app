@@ -25,12 +25,16 @@
       <ul id="channel-list"></ul>
       <p id="channel-error"></p>
       <details id="new-chat">
-        <summary>+ New conversation</summary>
-        <form id="dm-form">
+        <summary><span class="when-closed">+ Create</span><span class="when-open">⌄</span></summary>
+        <div class="chat-types">
+          <button id="pick-dm" type="button" title="New DM" aria-label="New DM"></button>
+          <button id="pick-group" type="button" title="New group" aria-label="New group"></button>
+        </div>
+        <form id="dm-form" hidden>
           <input id="dm-username" type="text" placeholder="Username" autocomplete="off" minlength="3" maxlength="32" required>
           <button type="submit">Start DM</button>
         </form>
-        <form id="group-form">
+        <form id="group-form" hidden>
           <input id="group-name" type="text" placeholder="Group name" autocomplete="off" maxlength="32" required>
           <button type="submit">Create group</button>
         </form>

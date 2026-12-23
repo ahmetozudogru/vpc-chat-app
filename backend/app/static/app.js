@@ -585,3 +585,22 @@ groupForm.addEventListener("submit", async (event) => {
   await loadChannels(token);
   await selectChannel(data);
 });
+
+const typeButtons = {
+  direct: document.getElementById("pick-dm"),
+  group: document.getElementById("pick-group"),
+};
+
+function pickChatType(type) {
+  dmForm.hidden = type !== "direct";
+  groupForm.hidden = type !== "group";
+  for (const [key, button] of Object.entries(typeButtons)) {
+    button.classList.toggle("selected", key === type);
+  }
+  (type === "direct" ? dmUsername : groupName).focus();
+}
+
+for (const [key, button] of Object.entries(typeButtons)) {
+  button.prepend(createChannelIcon(key));
+  button.addEventListener("click", () => pickChatType(key));
+}
