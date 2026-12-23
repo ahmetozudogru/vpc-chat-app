@@ -541,3 +541,47 @@ dmForm.addEventListener("submit", async (event) => {
   await loadChannels(token);
   await selectChannel({ id: data.id, type: data.type, name: data.with });
 });
+
+const groupForm = document.getElementById("group-form");
+const groupName = document.getElementById("group-name");
+
+groupForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const token = getToken();
+  if (!token) {
+    clearSession();
+    return;
+  }
+
+  channelError.textContent = "";
+  let response;
+  try {
+    response = await fetch("/channels", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ name: groupName.value.trim() }),
+    });
+  } catch {
+    channelError.textContent = "Network error while creating group";
+    return;
+  }
+
+  if (response.status === 401) {
+    clearSession();
+    return;
+  }
+
+  if (!response.ok) {
+    channelError.textContent = `Failed to create group (${response.status})`;
+    return;
+  }
+
+  const data = await response.json();
+  groupForm.reset();
+  document.getElementById("new-chat").open = false;
+  await loadChannels(token);
+  await selectChannel(data);
+});
