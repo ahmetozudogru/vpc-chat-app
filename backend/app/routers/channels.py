@@ -198,3 +198,24 @@ def leave_or_close_channel(
 
             conn.commit()
             return {"status": "deleted" if deleted else "left", "channel_id": channel_id}
+
+
+
+@router.get("/{channel_id}/members")
+def list_members(channel_id: int, user: dict = Depends(get_current_user)):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM channel_members WHERE channel_id = %s AND user_id = %s",
+                (channel_id, user["sub"]),
+            )
+            if not cur.fetchone():
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "Not a member")
+            cur.execute(
+                "SELECT u.username FROM channel_members m "
+                "JOIN users u ON u.id = m.user_id "
+                "WHERE m.channel_id = %s ORDER BY u.username",
+                (channel_id,),
+            )
+            rows = cur.fetchall()
+    return [{"username": row[0]} for row in rows]
