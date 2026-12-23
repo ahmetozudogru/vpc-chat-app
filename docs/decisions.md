@@ -26,6 +26,8 @@ One line per decision, with the reason.
 
 Known weaknesses (to fix later): database error details are returned to the client, tokens cannot be revoked one by one, the database container has no named volume yet (planned in 2.8).
 
-Open: frontend choice, JWT library instead of own token, NAT option, region, WireGuard routing to the VPC (MASQUERADE or route table), Terraform and Ansible intro study before phase 5.
+Open: JWT library instead of own token, NAT option, region, WireGuard routing to the VPC (MASQUERADE or route table), Terraform and Ansible intro study before phase 5.
 - Frontend: plain HTML, CSS, and JavaScript served by the backend via StaticFiles for now; moves to nginx in step 2.7. Single-page layout with two sections toggled via hidden.
 - Auth token storage: localStorage (acceptable for a private VPN-gated project; sessionStorage and JWT remain open).
+- Leaving: closing a DM only hides it; when the group creator leaves, all memberships are removed (the group closes for everyone) but messages stay in the database. No roles.
+- Adding people: DMs and group members are added by typing a username; there is no list of all users. Only the creator adds members; members can see their group's member list.
