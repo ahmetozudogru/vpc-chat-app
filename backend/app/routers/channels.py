@@ -111,6 +111,11 @@ def open_direct_channel(payload: DirectCreate, response: Response, user: dict = 
             else:
                 cur.execute("SELECT id FROM channels WHERE direct_key = %s", (key,))
                 channel_id = cur.fetchone()[0]
+                cur.execute(
+                    "UPDATE channel_members SET hidden = FALSE "
+                    "WHERE channel_id = %s AND user_id = %s",
+                    (channel_id, me_id),
+                )
     return {"id": channel_id, "type": "direct", "with": payload.username}
 
 @router.get("/{channel_id}/messages")

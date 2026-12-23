@@ -497,3 +497,46 @@ logoutBtn.addEventListener("click", () => {
 });
 
 restoreSession();
+
+const dmForm = document.getElementById("dm-form");
+const dmUsername = document.getElementById("dm-username");
+
+dmForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const token = getToken();
+  if (!token) {
+    clearSession();
+    return;
+  }
+
+  channelError.textContent = "";
+  let response;
+  try {
+    response = await fetch("/channels/direct", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ username: dmUsername.value.trim() }),
+    });
+  } catch {
+    channelError.textContent = "Network error while opening DM";
+    return;
+  }
+
+  if (response.status === 401) {
+    clearSession();
+    return;
+  }
+
+  const data = await response.json();
+  if (!response.ok) {
+    channelError.textContent = typeof data.detail === "string" ? data.detail : `Failed to open DM (${response.status})`;
+    return;
+  }
+
+  dmForm.reset();
+  await loadChannels(token);
+  await selectChannel({ id: data.id, type: data.type, name: data.with });
+});
