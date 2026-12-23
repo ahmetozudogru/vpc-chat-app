@@ -62,6 +62,12 @@ def add_member(channel_id: int, payload: MemberAdd, user: dict = Depends(get_cur
             if channel[0] != "group" or channel[1] != user["sub"]:
                 raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed to add members")
 
+            cur.execute(
+                "SELECT 1 FROM channel_members WHERE channel_id = %s AND user_id = %s",
+                (channel_id, user["sub"]),
+            )
+            if not cur.fetchone():
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed to add members")
             cur.execute("SELECT id FROM users WHERE username = %s", (payload.username,))
             target = cur.fetchone()
             if not target:
@@ -179,26 +185,20 @@ def leave_or_close_channel(
                 conn.commit()
                 return {"status": "hidden", "channel_id": channel_id}
 
-            # group: üyelikten çık
-            cur.execute(
-                "DELETE FROM channel_members WHERE channel_id = %s AND user_id = %s",
-                (channel_id, user_id),
-            )
-            cur.execute(
-                "SELECT COUNT(*) FROM channel_members WHERE channel_id = %s",
-                (channel_id,),
-            )
-            remaining = cur.fetchone()[0]
+            # group: if the creator leaves, the group closes for everyone
+            cur.execute("SELECT created_by FROM channels WHERE id = %s", (channel_id,))
+            is_creator = cur.fetchone()[0] == user_id
 
-            deleted = False
-            if remaining == 0:
-                cur.execute("DELETE FROM messages WHERE channel_id = %s", (channel_id,))
-                cur.execute("DELETE FROM channels WHERE id = %s", (channel_id,))
-                deleted = True
+            if is_creator:
+                cur.execute("DELETE FROM channel_members WHERE channel_id = %s", (channel_id,))
+            else:
+                cur.execute(
+                    "DELETE FROM channel_members WHERE channel_id = %s AND user_id = %s",
+                    (channel_id, user_id),
+                )
 
             conn.commit()
-            return {"status": "deleted" if deleted else "left", "channel_id": channel_id}
-
+            return {"status": "deleted" if is_creator else "left", "channel_id": channel_id}
 
 
 @router.get("/{channel_id}/members")
