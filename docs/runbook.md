@@ -71,7 +71,7 @@ Implemented `POST /auth/register`, `POST /auth/login`, and `GET /auth/me` in `ba
 ~~~
 $ curl -s -i -X POST http://localhost:8000/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"username":"testuser","password":"Password123!"}'
+  -d '{"username":"testuser","password":<test-password>"}'
 HTTP/1.1 201 Created
 date: Wed, 16 Dec 2026 18:05:51 GMT
 server: uvicorn
