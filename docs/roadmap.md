@@ -45,5 +45,5 @@ Estimated durations assume 1-2 hours of study per day.
   - [x] 2.6i Group creation, add member by username and member list
 - [x] 2.7 Nginx: static files, API and WebSocket proxying
 - [x] 2.8 Compose layout: one docker-compose.yml, network, named volume, healthcheck
-- [ ] 2.9 README: setup and run steps
+- [x] 2.9 README: setup and run steps
 - [ ] 2.10 (optional) Redis pub/sub for message distribution, only if a second backend instance is needed (see decisions.md)
