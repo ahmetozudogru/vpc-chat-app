@@ -1,8 +1,11 @@
+import logging
 import os
 
 import psycopg
 from fastapi import HTTPException, status
 
+
+logger = logging.getLogger(__name__)
 
 def get_db_connection():
     database_url = os.getenv("DATABASE_URL")
@@ -14,7 +17,8 @@ def get_db_connection():
     try:
         return psycopg.connect(database_url, connect_timeout=3)
     except Exception as exc:
+        logger.exception("Database connection failed")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Database error: {exc}",
+            detail="Database unavailable",
         ) from exc
