@@ -228,6 +228,49 @@ PASS: connection stayed open after 3 invalid messages
 
 Not verified yet: two concurrent requests creating a single direct channel through ON CONFLICT, and the CHECK and UNIQUE rules seen on the live table with `\d channels`.
 
+### Phase 2.6 to 2.9: Frontend, Nginx and Docker Compose
+
+Verified on 2026-12-28. All three services are healthy and only nginx publishes a host port (IMAGE, COMMAND and CREATED columns omitted):
+
+~~~
+$ docker compose ps
+NAME                             SERVICE           STATUS                        PORTS
+vpc-chat-app-vpcchat-backend-1   vpcchat-backend   Up About a minute (healthy)   8000/tcp
+vpc-chat-app-vpcchat-db-1        vpcchat-db        Up About a minute (healthy)   5432/tcp
+vpc-chat-app-vpcchat-nginx-1     vpcchat-nginx     Up 55 seconds (healthy)       0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+~~~
+
+Nginx serves the frontend and forwards API requests to the backend (some headers omitted):
+
+~~~
+$ curl -I http://localhost:8080/
+HTTP/1.1 200 OK
+Server: nginx/1.31.10
+Content-Type: text/html
+
+$ curl -i http://localhost:8080/health/db
+HTTP/1.1 200 OK
+Server: nginx/1.31.10
+
+{"status":"ok","db":"connected"}
+~~~
+
+Registration: a new username gives 201, the same username again 409, a too short username 422. The password was read into `$PW` with `read -s`:
+
+~~~
+$ curl -i -X POST http://localhost:8080/auth/register -H "Content-Type: application/json" -d "{\"username\":\"kanit1\",\"password\":\"$PW\"}"
+HTTP/1.1 201 Created
+{"id":3,"username":"kanit1","created_at":"2026-12-28T18:12:21.020897+00:00"}
+
+(same command again)
+HTTP/1.1 409 Conflict
+{"detail":"Username already exists"}
+
+(username "ab")
+HTTP/1.1 422 Unprocessable Content
+{"detail":[{"type":"string_too_short","loc":["body","username"],"msg":"String should have at least 3 characters","input":"ab","ctx":{"min_length":3}}]}
+~~~
+
 ## Error log
 | Date | Error | Fix |
 |------|-------|-----|
