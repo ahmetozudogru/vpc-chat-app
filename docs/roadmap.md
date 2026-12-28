@@ -52,8 +52,8 @@ Estimated durations assume 1-2 hours of study per day.
 
 One sub-phase is meant to fit in one session.
 
-- [ ] 3.1 Account safety: root MFA, AWS Budgets alert, admin user for daily work
-- [ ] 3.2 Region and CIDR plan in architecture.md
+- [x] 3.1 Account safety: root MFA, AWS Budgets alert, admin user for daily work
+- [x] 3.2 Region and CIDR plan in architecture.md
 - [ ] 3.3 VPC, subnets, Internet Gateway, route tables
 - [ ] 3.4 Security groups, two EC2 instances, SSH with ProxyJump
 - [ ] 3.5 NAT, Docker and repo on the private instance
