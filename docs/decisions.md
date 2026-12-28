@@ -7,7 +7,9 @@ One line per decision, with the reason.
 - Database: PostgreSQL. Relational data (users, channels, messages) with concurrent reads and writes. Suggested during planning.
 - Database driver: psycopg, the current official PostgreSQL driver for Python.
 - Containers: Docker, to learn core DevOps tooling.
-- Reverse proxy: Nginx, serves the frontend and forwards /api and WebSocket traffic.
+- Reverse proxy: Nginx is the single entry point. It serves the static files from frontend/ and forwards /auth, /channels, /health and /ws to the backend, which publishes no port to the host.
+- No /api prefix: the API paths do not collide with static files, so the existing routes stay unchanged.
+- Docker Compose: the database, backend and nginx start with one command, health checks control the startup order, and database data lives in a named volume.
 - Cloud: AWS, because I already know it.
 - Access control: WireGuard, the app is reachable only over VPN.
 - Infrastructure as code: Terraform. Ansible will be added to the roadmap.
@@ -23,11 +25,11 @@ One line per decision, with the reason.
 - Message history: GET /channels/{id}/messages returns the newest 50 messages (limit 1-200), oldest first. A non-existing channel gives 404 and a non-member gets 403, which tells outsiders that a channel id exists; accepted for this project.
 - Code layout: main.py only creates the app and includes routers; db.py holds the database connection, security.py holds password and token code, routers/ holds auth, channels and ws.
 - Redis: not used for now. One backend instance is enough, and the in-memory connected dict in ws.py serves it. A second backend instance would need Redis pub/sub so messages reach users connected to the other instance. Planned as optional step 2.10.
-
-Known weaknesses (to fix later): database error details are returned to the client, tokens cannot be revoked one by one, the database container has no named volume yet (planned in 2.8).
-
-Open: JWT library instead of own token, NAT option, region, WireGuard routing to the VPC (MASQUERADE or route table), Terraform and Ansible intro study before phase 5.
-- Frontend: plain HTML, CSS, and JavaScript served by the backend via StaticFiles for now; moves to nginx in step 2.7. Single-page layout with two sections toggled via hidden.
+- Frontend: plain HTML, CSS, and JavaScript in frontend/, served only by nginx. Single-page layout with two sections toggled via hidden.
 - Auth token storage: localStorage (acceptable for a private VPN-gated project; sessionStorage and JWT remain open).
 - Leaving: closing a DM only hides it; when the group creator leaves, all memberships are removed (the group closes for everyone) but messages stay in the database. No roles.
 - Adding people: DMs and group members are added by typing a username; there is no list of all users. Only the creator adds members; members can see their group's member list.
+
+Known weaknesses (to fix later): tokens cannot be revoked one by one.
+
+Open: JWT library instead of own token, NAT option, region, WireGuard routing to the VPC (MASQUERADE or route table), Terraform and Ansible intro study before phase 5.
