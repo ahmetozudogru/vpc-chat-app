@@ -47,6 +47,7 @@ def list_channels(user: dict = Depends(get_current_user)):
             rows = cur.fetchall()
     return [{"id": r[0], "type": r[1], "name": r[2]} for r in rows]
 
+
 class MemberAdd(BaseModel):
     username: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=32)]
 
@@ -81,6 +82,7 @@ def add_member(channel_id: int, payload: MemberAdd, user: dict = Depends(get_cur
             except pg_errors.UniqueViolation as exc:
                 raise HTTPException(status.HTTP_409_CONFLICT, "Already a member") from exc
     return {"channel_id": channel_id, "username": payload.username}
+
 
 class DirectCreate(BaseModel):
     username: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=32)]
@@ -124,6 +126,7 @@ def open_direct_channel(payload: DirectCreate, response: Response, user: dict = 
                 )
     return {"id": channel_id, "type": "direct", "with": payload.username}
 
+
 @router.get("/{channel_id}/messages")
 def list_messages(channel_id: int, limit: int = Query(default=50, ge=1, le=200), user: dict = Depends(get_current_user)):
     with get_db_connection() as conn:
@@ -149,6 +152,7 @@ def list_messages(channel_id: int, limit: int = Query(default=50, ge=1, le=200),
         {"id": r[0], "channel_id": channel_id, "username": r[1], "text": r[2], "created_at": r[3].isoformat()}
         for r in rows
     ]
+
 
 @router.delete("/{channel_id}/members/me")
 def leave_or_close_channel(
