@@ -10,7 +10,7 @@ Estimated durations assume 1-2 hours of study per day.
 |---|---|---|---|
 | 0 | 2-4 days | Finish remaining AWS course sections | Done |
 | 1 | 1-1.5 weeks | Docker and Linux basics | Done |
-| 2 | 2-3 weeks | Local MVP with docker-compose: Nginx, API, PostgreSQL (Redis optional, step 2.10) | In progress |
+| 2 | 2-3 weeks | Local MVP with docker-compose: Nginx, API, PostgreSQL (Redis optional, step 2.10) | Done |
 | 3 | 1-2 weeks | Manual AWS setup: VPC, subnets, security groups, EC2, RDS, S3, IAM | Todo |
 | 4 | 1 week | WireGuard VPN, private-only access | Todo |
 | 5 | 1-2 weeks | Rebuild the infrastructure with Terraform, then configure servers with Ansible | Todo |
@@ -47,3 +47,39 @@ Estimated durations assume 1-2 hours of study per day.
 - [x] 2.8 Compose layout: one docker-compose.yml, network, named volume, healthcheck
 - [x] 2.9 README: setup and run steps
 - [ ] 2.10 (optional) Redis pub/sub for message distribution, only if a second backend instance is needed (see decisions.md)
+
+### Phase 3 breakdown
+
+One sub-phase is meant to fit in one session.
+
+- [ ] 3.1 Account safety: root MFA, AWS Budgets alert, admin user for daily work
+- [ ] 3.2 Region and CIDR plan in architecture.md
+- [ ] 3.3 VPC, subnets, Internet Gateway, route tables
+- [ ] 3.4 Security groups, two EC2 instances, SSH with ProxyJump
+- [ ] 3.5 NAT, Docker and repo on the private instance
+- [ ] 3.6 RDS, apply schema.sql, Compose layout for RDS
+- [ ] 3.7 S3, least-privilege IAM role, evidence and tag
+
+### Phase 4 breakdown
+
+- [ ] 4.1 WireGuard server setup
+- [ ] 4.2 Routing and Windows client
+- [ ] 4.3 VPN on/off test, evidence and tag
+
+### Phase 5 breakdown
+
+- [ ] 5.1 Terraform basics
+- [ ] 5.2 Network code
+- [ ] 5.3 Security groups and EC2
+- [ ] 5.4 RDS, S3 and IAM
+- [ ] 5.5 Ansible basics
+- [ ] 5.6 Docker and WireGuard playbooks
+- [ ] 5.7 App deployment and Ansible Vault
+- [ ] 5.8 Rebuild from scratch, evidence and tag
+
+### Phase 6 breakdown
+
+- [ ] 6.1 GitHub Actions
+- [ ] 6.2 CloudWatch
+- [ ] 6.3 Database backup to S3
+- [ ] 6.4 Final documentation and tag
