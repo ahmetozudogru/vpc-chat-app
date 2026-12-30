@@ -271,6 +271,23 @@ HTTP/1.1 422 Unprocessable Content
 {"detail":[{"type":"string_too_short","loc":["body","username"],"msg":"String should have at least 3 characters","input":"ab","ctx":{"min_length":3}}]}
 ~~~
 
+### Phase 3.4: Security groups, EC2 and SSH ProxyJump
+
+Security groups (inbound rules):
+
+- `vpc-chat-vpn-sg`: TCP 22 from my IP, UDP 51820 from 0.0.0.0/0
+- `vpc-chat-app-sg`: TCP 22 and 80 from `vpc-chat-vpn-sg`
+- `vpc-chat-db-sg`: TCP 5432 from `vpc-chat-app-sg`
+
+EC2 instances (t3.micro, key pair `vpc-chat-key`):
+
+- `vpc-chat-vpn`: pub-a, public IP (changes after stop/start)
+- `vpc-chat-app`: priv-app-a, 10.0.11.199, no public IP, Ubuntu 26.04.1 LTS
+
+The hosts `vpc-vpn` and `vpc-app` are defined in `~/.ssh/config`; `vpc-app` uses `ProxyJump vpc-vpn`.
+
+Verification: `ssh vpc-app` followed by `hostname -I` returned `10.0.11.199`.
+
 ## Error log
 | Date | Error | Fix |
 |------|-------|-----|
