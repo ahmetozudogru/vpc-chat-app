@@ -288,6 +288,17 @@ The hosts `vpc-vpn` and `vpc-app` are defined in `~/.ssh/config`; `vpc-app` uses
 
 Verification: `ssh vpc-app` followed by `hostname -I` returned `10.0.11.199`.
 
+### Phase 3.5: NAT, Docker and repository on the app server
+
+- NAT Gateway `vpc-chat-nat` in pub-a with an Elastic IP
+- Route table `vpc-chat-private-rt`: 0.0.0.0/0 to the NAT Gateway, associated with priv-app-a only
+- Docker Engine 29.10.2 and Compose v5.8.1 installed from Docker's apt repository
+- Repository cloned over HTTPS to `~/vpc-chat-app`
+
+Verification: `curl -I https://download.docker.com` returned 200, `docker run --rm hello-world` succeeded, and the clone was at commit `a80a09f`.
+
+Cleanup: NAT Gateway deleted, Elastic IP released, default route removed. Recreate them when the app server needs internet access again.
+
 ## Error log
 | Date | Error | Fix |
 |------|-------|-----|

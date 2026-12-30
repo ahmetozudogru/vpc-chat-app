@@ -56,7 +56,7 @@ One sub-phase is meant to fit in one session.
 - [x] 3.2 Region and CIDR plan in architecture.md
 - [x] 3.3 VPC, subnets, Internet Gateway, route tables
 - [x] 3.4 Security groups, two EC2 instances, SSH with ProxyJump
-- [ ] 3.5 NAT, Docker and repo on the private instance
+- [x] 3.5 NAT, Docker and repo on the private instance
 - [ ] 3.6 RDS, apply schema.sql, Compose layout for RDS
 - [ ] 3.7 S3, least-privilege IAM role, evidence and tag
 
