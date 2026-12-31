@@ -299,6 +299,19 @@ Verification: `curl -I https://download.docker.com` returned 200, `docker run --
 
 Cleanup: NAT Gateway deleted, Elastic IP released, default route removed. Recreate them when the app server needs internet access again.
 
+### Phase 3.6: RDS and AWS Compose layout
+
+- DB subnet group `vpc-chat-db-subnet-group`: priv-db-a (10.0.21.0/24), priv-db-b (10.0.22.0/24)
+- RDS `vpc-chat-db`: PostgreSQL 17.12, db.t4g.micro, eu-central-1a, security group `vpc-chat-db-sg`, no public access
+- `docker-compose.aws.yml`: no database container, nginx published on port 80
+- `.env` created by hand on the app server (`DATABASE_URL` with `sslmode=require`, `AUTH_SECRET`), mode 600
+- `schema.sql` applied once with `psql` from a temporary `postgres:17` container
+- Start: `docker compose -f docker-compose.aws.yml up -d --build`
+
+Verification: `/health/db` returned `"db":"connected"`; `curl http://10.0.11.199/health` returned 200 from the VPN server and timed out from the local machine; the RDS endpoint resolved to 10.0.21.138.
+
+Cleanup: NAT Gateway deleted, Elastic IP released, default route removed.
+
 ## Error log
 | Date | Error | Fix |
 |------|-------|-----|
